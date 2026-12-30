@@ -86,7 +86,11 @@ public final class InputAttributes {
             mInputTypeNoAutoCorrect = false;
             mApplicationSpecifiedCompletionOn = false;
             mShouldInsertSpacesAutomatically = false;
-            mShouldShowVoiceInputKey = false;
+            // Terminals and some apps do not declare a class, but take text.
+            mShouldShowVoiceInputKey = editorInfo != null && inputClass == 0
+                    && !InputTypeUtils.isPasswordInputType(inputType | InputType.TYPE_CLASS_TEXT)
+                    && !hasNoMicrophoneKeyOption()
+                    && RichInputMethodManager.getInstance().hasVoiceInput();
             mDisableGestureFloatingPreviewText = false;
             mIsGeneralTextInput = false;
             mNoLearning = false;
