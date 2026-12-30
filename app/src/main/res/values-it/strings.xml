@@ -72,6 +72,12 @@
     <string name="gesture_space_aware_summary" msgid="4371385818348528538">"Inserisci spazi durante gesti facendo scivolare dito su spazio"</string>
     <string name="voice_input" msgid="3583258583521397548">Tasto immissione vocale</string>
     <string name="voice_input_disabled_summary" msgid="6323489602945135165">"Nessun metodo di immissione vocale attivo. Controlla le impostazioni Lingua e immissione."</string>
+    <string name="on_device_voice_input">Dettatura sul dispositivo</string>
+    <string name="on_device_voice_input_summary">La tastiera riconosce la voce offline, nelle lingue supportate. Se disattivata, viene usato un altro metodo di immissione vocale.</string>
+    <string name="voice_input_listening">In ascolto…</string>
+    <string name="voice_input_finishing">Un momento…</string>
+    <string name="voice_input_permission_needed">La dettatura richiede il permesso per il microfono</string>
+    <string name="voice_input_failed">Dettatura non riuscita. Il microfono potrebbe essere in uso.</string>
     <string name="configure_input_method" msgid="373356270290742459">"Configura metodi di immissione"</string>
     <string name="language_selection_title" msgid="3666971864764478269">"Lingue"</string>
     <string name="help_and_feedback" msgid="5328219371839879161">Aiuto e feedback</string>

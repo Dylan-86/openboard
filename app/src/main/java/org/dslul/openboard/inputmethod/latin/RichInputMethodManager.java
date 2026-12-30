@@ -47,6 +47,8 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
+import dev.tinyvoice.asr.TinyAsr;
+
 import static org.dslul.openboard.inputmethod.latin.common.Constants.Subtype.KEYBOARD_MODE;
 
 /**
@@ -584,6 +586,21 @@ public class RichInputMethodManager {
         switchToTargetIME(imiId, mShortcutSubtype, context);
     }
 
+    /** The language to recognize on the device, or null to use the shortcut IME, if there is one. */
+    @Nullable
+    public String getVoiceInputLanguage() {
+        if (!DeviceProtectedUtils.getSharedPreferences(mContext)
+                .getBoolean(Settings.PREF_ON_DEVICE_VOICE_INPUT, true)) {
+            return null;
+        }
+        final String language = getCurrentSubtypeLocale().getLanguage();
+        return TinyAsr.languages(mContext).contains(language) ? language : null;
+    }
+
+    public boolean hasVoiceInput() {
+        return hasShortcutIme() || getVoiceInputLanguage() != null;
+    }
+
     public boolean hasShortcutIme() {
         return mShortcutInputMethodInfo != null;
     }
@@ -602,15 +619,5 @@ public class RichInputMethodManager {
                 return null;
             }
         }.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
-    }
-
-    public boolean isShortcutImeReady() {
-        if (mShortcutInputMethodInfo == null) {
-            return false;
-        }
-        if (mShortcutSubtype == null) {
-            return true;
-        }
-        return true;
     }
 }

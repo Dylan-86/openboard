@@ -113,7 +113,7 @@ public final class InputAttributes {
                 || InputTypeUtils.isEmailVariation(variation)
                 || InputType.TYPE_TEXT_VARIATION_URI == variation
                 || hasNoMicrophoneKeyOption()
-                || !RichInputMethodManager.getInstance().hasShortcutIme();
+                || !RichInputMethodManager.getInstance().hasVoiceInput();
         mShouldShowVoiceInputKey = !noMicrophone;
 
         mDisableGestureFloatingPreviewText = InputAttributes.inPrivateImeOptions(

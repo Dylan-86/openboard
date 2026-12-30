@@ -86,6 +86,14 @@
             android:persistent="true" />
 
         <CheckBoxPreference
+            android:key="pref_on_device_voice_input"
+            android:title="@string/on_device_voice_input"
+            android:summary="@string/on_device_voice_input_summary"
+            android:dependency="pref_voice_input_key"
+            android:defaultValue="true"
+            android:persistent="true" />
+
+        <CheckBoxPreference
             android:key="pref_show_clipboard_key"
             android:title="@string/show_clipboard_key"
             android:defaultValue="false"

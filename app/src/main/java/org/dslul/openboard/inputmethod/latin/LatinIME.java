@@ -213,6 +213,8 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     private final ClipboardHistoryManager mClipboardHistoryManager = new ClipboardHistoryManager(this);
 
+    private final VoiceInput mVoiceInput = new VoiceInput(this);
+
     public final UIHandler mHandler = new UIHandler(this);
 
     public static final class UIHandler extends LeakGuardHandlerWrapper<LatinIME> {
@@ -763,6 +765,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onDestroy() {
+        mVoiceInput.stop();
         mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
@@ -792,6 +795,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onConfigurationChanged(final Configuration conf) {
+        mVoiceInput.stop();
         SettingsValues settingsValues = mSettings.getCurrent();
         if (settingsValues.mDisplayOrientation != conf.orientation) {
             mHandler.startOrientationChanging();
@@ -848,12 +852,14 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onStartInputView(final EditorInfo editorInfo, final boolean restarting) {
+        mVoiceInput.onStartInputView();
         mHandler.onStartInputView(editorInfo, restarting);
         mStatsUtilsManager.onStartInputView();
     }
 
     @Override
     public void onFinishInputView(final boolean finishingInput) {
+        mVoiceInput.stop();
         StatsUtils.onFinishInputView();
         mHandler.onFinishInputView(finishingInput);
         mStatsUtilsManager.onFinishInputView();
@@ -869,6 +875,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     public void onCurrentInputMethodSubtypeChanged(final InputMethodSubtype subtype) {
         // Note that the calling sequence of onCreate() and onCurrentInputMethodSubtypeChanged()
         // is not guaranteed. It may even be called at the same time on a different thread.
+        mHandler.post(mVoiceInput::stop);
         InputMethodSubtype oldSubtype = mRichImm.getCurrentSubtype().getRawSubtype();
         StatsUtils.onSubtypeChanged(oldSubtype, subtype);
         mRichImm.onSubtypeChanged(subtype);
@@ -1393,6 +1400,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onMovePointer(int steps) {
+        mVoiceInput.stop();
         // for RTL languages we want to invert pointer movement
         if (mRichImm.getCurrentSubtype().isRtlSubtype())
             steps = -steps;
@@ -1416,6 +1424,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onMoveDeletePointer(int steps) {
+        mVoiceInput.stop();
         mInputLogic.finishInput();
         int end = mInputLogic.mConnection.getExpectedSelectionEnd();
         int start = mInputLogic.mConnection.getExpectedSelectionStart() + steps;
@@ -1485,7 +1494,11 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     // This method is public for testability of LatinIME, but also in the future it should
     // completely replace #onCodeInput.
     public void onEvent(@Nonnull final Event event) {
-        if (Constants.CODE_SHORTCUT == event.getMKeyCode()) {
+        if (Constants.CODE_SHORTCUT != event.getMKeyCode()) {
+            mVoiceInput.stop();
+        } else if (mRichImm.getVoiceInputLanguage() != null) {
+            mVoiceInput.toggle();
+        } else {
             mRichImm.switchToShortcutIme(this);
         }
         final InputTransaction completeInputTransaction =
@@ -1517,6 +1530,11 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     // Called from PointerTracker through the KeyboardActionListener interface
     @Override
     public void onTextInput(final String rawText) {
+        mVoiceInput.stop();
+        insertText(rawText);
+    }
+
+    void insertText(final String rawText) {
         // TODO: have the keyboard pass the correct key code when we need it.
         final Event event = Event.createSoftwareTextEvent(rawText, Constants.CODE_OUTPUT_TEXT);
         final InputTransaction completeInputTransaction =
@@ -1528,6 +1546,7 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
 
     @Override
     public void onStartBatchInput() {
+        mVoiceInput.stop();
         mInputLogic.onStartBatchInput(mSettings.getCurrent(), mKeyboardSwitcher, mHandler);
         mGestureConsumer.onGestureStarted(
                 mRichImm.getCurrentSubtypeLocale(),
@@ -1586,6 +1605,13 @@ public class LatinIME extends InputMethodService implements KeyboardActionListen
     public void onCancelInput() {
         // User released a finger outside any key
         // Nothing to do so far.
+    }
+
+    /** Shows what voice input is doing in place of the suggestions; null: the suggestions. */
+    void showVoiceInputStatus(final CharSequence status) {
+        if (hasSuggestionStripView()) {
+            mSuggestionStripView.setVoiceInputStatus(status);
+        }
     }
 
     public boolean hasSuggestionStripView() {

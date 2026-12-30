@@ -86,6 +86,9 @@ public class PermissionsManager {
         mRequestIdToCallback.remove(requestCode);
 
         boolean allGranted = PermissionsUtil.allGranted(grantResults);
-        permissionsResultCallback.onRequestPermissionsResult(allGranted);
+        // Null if the process was restarted during the request.
+        if (permissionsResultCallback != null) {
+            permissionsResultCallback.onRequestPermissionsResult(allGranted);
+        }
     }
 }

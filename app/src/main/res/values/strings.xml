@@ -172,6 +172,18 @@
     <string name="voice_input">Voice input key</string>
     <!-- The summary text to describe the reason why the "Voice input key" option is disabled. [CHAR LIMIT=100] -->
     <string name="voice_input_disabled_summary">No voice input methods enabled. Check Languages &amp; input settings.</string>
+    <!-- Preferences item for recognizing speech on the device instead of switching to a voice input method -->
+    <string name="on_device_voice_input">On-device voice input</string>
+    <!-- The summary text of "On-device voice input" -->
+    <string name="on_device_voice_input_summary">Speech is recognized offline by the keyboard, in the languages it supports. If off, another voice input method is used.</string>
+    <!-- Shown in place of the suggestions when voice input starts -->
+    <string name="voice_input_listening">Listening…</string>
+    <!-- Shown in place of the suggestions while the last words are recognized -->
+    <string name="voice_input_finishing">Finishing…</string>
+    <!-- Shown when the microphone permission was denied -->
+    <string name="voice_input_permission_needed">Voice input needs the microphone permission</string>
+    <!-- Shown when recording or recognition fails -->
+    <string name="voice_input_failed">Voice input failed. The microphone may be in use.</string>
     <!-- Preferences item for enabling clipboard key -->
     <string name="show_clipboard_key">Clipboard key</string>
     <!-- Preferences item for enabling clipboard history -->

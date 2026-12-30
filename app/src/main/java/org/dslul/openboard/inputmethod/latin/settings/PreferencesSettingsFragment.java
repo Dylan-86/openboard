@@ -27,6 +27,8 @@ import org.dslul.openboard.inputmethod.latin.AudioAndHapticFeedbackManager;
 import org.dslul.openboard.inputmethod.latin.R;
 import org.dslul.openboard.inputmethod.latin.RichInputMethodManager;
 
+import dev.tinyvoice.asr.TinyAsr;
+
 public final class PreferencesSettingsFragment extends SubScreenFragment {
 
     private static final boolean VOICE_IME_ENABLED =
@@ -50,6 +52,9 @@ public final class PreferencesSettingsFragment extends SubScreenFragment {
         if (!showVoiceKeyOption) {
             removePreference(Settings.PREF_VOICE_INPUT_KEY);
         }
+        if (!showVoiceKeyOption || !TinyAsr.isSupported()) {
+            removePreference(Settings.PREF_ON_DEVICE_VOICE_INPUT);
+        }
         if (!AudioAndHapticFeedbackManager.getInstance().hasVibrator()) {
             removePreference(Settings.PREF_VIBRATE_ON);
             removePreference(Settings.PREF_VIBRATION_DURATION_SETTINGS);
@@ -70,7 +75,8 @@ public final class PreferencesSettingsFragment extends SubScreenFragment {
         final Preference voiceInputKeyOption = findPreference(Settings.PREF_VOICE_INPUT_KEY);
         if (voiceInputKeyOption != null) {
             RichInputMethodManager.getInstance().refreshSubtypeCaches();
-            boolean voiceKeyEnabled = VOICE_IME_ENABLED && RichInputMethodManager.getInstance().hasShortcutIme();
+            boolean voiceKeyEnabled = VOICE_IME_ENABLED && (TinyAsr.isSupported()
+                    || RichInputMethodManager.getInstance().hasShortcutIme());
             voiceInputKeyOption.setEnabled(voiceKeyEnabled);
             voiceInputKeyOption.setSummary(voiceKeyEnabled
                     ? null : getText(R.string.voice_input_disabled_summary));

@@ -1,0 +1,21 @@
+apply plugin: 'com.android.library'
+
+android {
+    compileSdkVersion 31
+
+    defaultConfig {
+        // The native library needs 21: TinyAsr.isSupported() is false below.
+        minSdkVersion 19
+        targetSdkVersion 31
+    }
+
+    sourceSets.main.jniLibs.srcDirs = ["$buildDir/native"]
+}
+
+task buildNative(type: Exec) {
+    inputs.files('build-native.sh', fileTree('native') { exclude 'target' })
+    outputs.dir("$buildDir/native")
+    environment 'ANDROID_HOME', android.sdkDirectory
+    commandLine './build-native.sh', "$buildDir/native"
+}
+preBuild.dependsOn buildNative

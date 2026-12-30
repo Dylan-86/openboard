@@ -47,6 +47,17 @@
             android:layout_weight="1"
             android:hapticFeedbackEnabled="false"
             android:soundEffectsEnabled="false" />
+        <!-- Takes the place of the suggestions during voice input. -->
+        <TextView
+            android:id="@+id/suggestions_strip_voice_status"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:visibility="gone"
+            android:accessibilityLiveRegion="polite"
+            android:singleLine="true"
+            android:ellipsize="start"
+            style="?attr/suggestionWordStyle" />
         <ImageButton
             android:id="@+id/suggestions_strip_voice_key"
             android:layout_width="@dimen/config_suggestions_strip_edge_key_width"

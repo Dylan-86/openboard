@@ -22,6 +22,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -68,8 +69,10 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
 
     static final boolean DBG = DebugFlags.DEBUG_ENABLED;
     private static final float DEBUG_INFO_TEXT_SIZE_IN_DIP = 6.0f;
+    private static final int VOICE_KEY_RECORDING_COLOR = 0xFFE53935;
 
     private final ViewGroup mSuggestionsStrip;
+    private final TextView mVoiceStatus;
     private final ImageButton mVoiceKey;
     private final ImageButton mClipboardKey;
     private final ImageButton mOtherKey;
@@ -93,11 +96,13 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
     private static class StripVisibilityGroup {
         private final View mSuggestionStripView;
         private final View mSuggestionsStrip;
+        private final View mVoiceStatus;
 
         public StripVisibilityGroup(final View suggestionStripView,
-                final ViewGroup suggestionsStrip) {
+                final ViewGroup suggestionsStrip, final View voiceStatus) {
             mSuggestionStripView = suggestionStripView;
             mSuggestionsStrip = suggestionsStrip;
+            mVoiceStatus = voiceStatus;
             showSuggestionsStrip();
         }
 
@@ -109,7 +114,7 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
         }
 
         public void showSuggestionsStrip() {
-            mSuggestionsStrip.setVisibility(VISIBLE);
+            mSuggestionsStrip.setVisibility(mVoiceStatus.getVisibility() == VISIBLE ? GONE : VISIBLE);
         }
 
     }
@@ -131,10 +136,12 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
         inflater.inflate(R.layout.suggestions_strip, this);
 
         mSuggestionsStrip = findViewById(R.id.suggestions_strip);
+        mVoiceStatus = findViewById(R.id.suggestions_strip_voice_status);
         mVoiceKey = findViewById(R.id.suggestions_strip_voice_key);
         mClipboardKey = findViewById(R.id.suggestions_strip_clipboard_key);
         mOtherKey = findViewById(R.id.suggestions_strip_other_key);
-        mStripVisibilityGroup = new StripVisibilityGroup(this, mSuggestionsStrip);
+        mStripVisibilityGroup = new StripVisibilityGroup(this, mSuggestionsStrip,
+                mVoiceStatus);
 
         for (int pos = 0; pos < SuggestedWords.MAX_SUGGESTIONS; pos++) {
             final TextView word = new TextView(context, null, R.attr.suggestionWordStyle);
@@ -203,6 +210,18 @@ public final class SuggestionStripView extends RelativeLayout implements OnClick
         mSuggestedWords = suggestedWords;
         mStartIndexOfMoreSuggestions = mLayoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
                 getContext(), mSuggestedWords, mSuggestionsStrip, this);
+        mStripVisibilityGroup.showSuggestionsStrip();
+    }
+
+    /** Shows what voice input is doing in place of the suggestions; null: the suggestions. */
+    public void setVoiceInputStatus(final CharSequence status) {
+        mVoiceStatus.setText(status);
+        mVoiceStatus.setVisibility(status != null ? VISIBLE : GONE);
+        mVoiceKey.setColorFilter(status != null ? VOICE_KEY_RECORDING_COLOR : Color.TRANSPARENT,
+                PorterDuff.Mode.SRC_ATOP);
+        mVoiceKey.setContentDescription(getResources().getString(status != null
+                ? R.string.spoken_description_mic_stop : R.string.spoken_description_mic));
+        dismissMoreSuggestionsPanel();
         mStripVisibilityGroup.showSuggestionsStrip();
     }
 
