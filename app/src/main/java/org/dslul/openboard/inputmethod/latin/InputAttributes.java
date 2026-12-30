@@ -113,7 +113,8 @@ public final class InputAttributes {
 
         mShouldInsertSpacesAutomatically = InputTypeUtils.isAutoSpaceFriendlyType(inputType);
 
-        final boolean noMicrophone = mIsPasswordField
+        // Terminals declare a visible password to turn auto-correction off.
+        final boolean noMicrophone = InputTypeUtils.isPasswordInputType(inputType)
                 || InputTypeUtils.isEmailVariation(variation)
                 || InputType.TYPE_TEXT_VARIATION_URI == variation
                 || hasNoMicrophoneKeyOption()
